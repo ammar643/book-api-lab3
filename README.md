@@ -14,6 +14,8 @@
 - REST API
 - JSON
 - Git وGitHub
+- GitHub Actions
+- Docker و Docker Compose
 
 ## 3. بنية المشروع
 
@@ -70,38 +72,47 @@ com.example.book_api
 - **400 Bad Request:** عند إدخال عنوان أو مؤلف فارغ.
 - **404 Not Found:** عند محاولة حذف كتاب غير موجود.
 
-## 7. طريقة تشغيل المشروع
+## 7. طريقة التشغيل باستخدام Docker
 
-**المتطلبات:** Java JDK وMaven.
-
-1. تحميل المشروع من GitHub:
+**المتطلبات:** Git و Docker Desktop فقط (لا حاجة لتثبيت Java أو Maven).
 
 ```bash
 git clone https://github.com/ammar643/book-api-lab3.git
+cd book-api-lab3
+docker compose up --build
 ```
 
-2. الدخول إلى مجلد المشروع:
+يعمل التطبيق على: <http://localhost:8080/api/books>
+
+لإيقافه اضغط `Ctrl + C` ثم نفّذ:
 
 ```bash
-cd book-api
+docker compose down
 ```
 
-3. بناء المشروع على Windows:
+## 8. تجربة الـ API (PowerShell)
 
-```bash
-mvnw.cmd clean package
+```powershell
+# إضافة كتاب (201)
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/books -ContentType "application/json" -Body '{"title":"Clean Code","author":"Robert C. Martin","isbn":"9780132350884","publishedYear":2008}'
+
+# عرض الكتب (200)
+Invoke-RestMethod http://localhost:8080/api/books
+
+# حذف كتاب (204)، وإذا لم يكن موجوداً (404)
+Invoke-RestMethod -Method Delete -Uri http://localhost:8080/api/books/1
 ```
 
-4. تشغيل التطبيق:
+## 9. التكامل المستمر (CI)
 
-```bash
-mvnw.cmd spring-boot:run
-```
+الملف `.github/workflows/maven.yml` ينفّذ `mvn -B package` عند كل Push إلى الفرع `main`.
 
-يعمل التطبيق على:
+## 10. الصور
 
-`http://localhost:8080`
+![نجاح الـ Pipeline](book-api/screenshots/github-actions-success.png)
 
-## 8. تخزين البيانات
+![التطبيق يعمل عبر Docker](book-api/screenshots/docker-running.png)
 
-يتم تخزين الكتب مؤقتاً باستخدام `ArrayList` في الذاكرة، لذلك تُحذف البيانات عند إيقاف التطبيق أو إعادة تشغيله.
+## 11. تخزين البيانات
+
+تُخزَّن الكتب في `ArrayList` داخل الذاكرة، لذلك تُحذف عند إيقاف التطبيق.

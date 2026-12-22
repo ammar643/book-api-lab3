@@ -29,9 +29,8 @@ public class InMemoryBookRepository implements BookRepository {
 
     @Override
     public Book save(Book book) {
-        if (book.getId() == null) {
-            book.setId(idGenerator.getAndIncrement());
-        }
+        // The server always assigns the id, so ids are never duplicated
+        book.setId(idGenerator.getAndIncrement());
         books.add(book);
         return book;
     }
